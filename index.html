@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrix Chat</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div x-data="chatApp()" class="bg-white p-8 rounded-2xl shadow-xl w-[480px]">
+
+    <template x-if="!accessToken">
+        <div>
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Matrix Login</h2>
+
+            <input
+                    x-model="username"
+                    placeholder="Ваш Matrix логін (@login:matrix.org)"
+                    class="border border-gray-300 p-3 w-full mb-4 rounded-lg focus:ring-2 focus:ring-blue-400"
+            />
+
+            <input
+                    type="password"
+                    x-model="password"
+                    placeholder="Пароль"
+                    class="border border-gray-300 p-3 w-full mb-4 rounded-lg focus:ring-2 focus:ring-blue-400"
+            />
+
+            <button
+                    @click="login()"
+                    class="bg-blue-600 text-white p-3 w-full rounded-lg font-semibold hover:bg-blue-700 transition"
+            >
+                Увійти
+            </button>
+
+            <p x-text="error" class="text-red-500 text-center mt-4 min-h-[1.5rem]"></p>
+        </div>
+    </template>
+
+    <template x-if="accessToken">
+        <div class="w-full">
+
+            <h1 class="text-2xl font-bold mb-4 text-gray-800 text-center">
+                Ви успішно авторизувались
+            </h1>
+
+            <div class="p-4 bg-gray-100 rounded-lg mb-6 border text-center">
+                <span class="font-bold">Ваш Matrix ID:</span>
+                <span x-text="userId" class="ml-2 text-blue-700 font-mono"></span>
+            </div>
+
+            <div class="p-5 bg-gray-50 border rounded-xl shadow-sm">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Коротке резюме</h2>
+
+                <p class="mb-2"><span class="font-semibold">Ім'я:</span> Едуард</p>
+
+                <p class="mb-2"><span class="font-semibold">Вік:</span> 19 років</p>
+
+                <p class="mb-2">
+                    <span class="font-semibold">Освіта:</span>
+                    Студент ІСЗЗІ НТУУ "КПІ ім. Ігоря Сікорського"
+                </p>
+
+                <p class="mb-2">
+                    <span class="font-semibold">Напрям:</span>
+                    F3
+                </p>
+
+                <p class="mb-2">
+                    <span class="font-semibold">Інтереси:</span>
+                    мережі, кібербезпека, створення музики
+                </p>
+            </div>
+
+        </div>
+    </template>
+
+</div>
+
+<script>
+    function chatApp() {
+        return {
+            username: '',
+            password: '',
+            accessToken: '',
+            userId: '',
+            error: '',
+
+            async login() {
+                this.error = '';
+
+                if (!this.username || !this.password) {
+                    this.error = 'Будь ласка, введіть логін і пароль.';
+                    return;
+                }
+
+                try {
+                    const res = await fetch('https://matrix.org/_matrix/client/r0/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            type: 'm.login.password',
+                            user: this.username,
+                            password: this.password
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.access_token) {
+                        this.accessToken = data.access_token;
+                        this.userId = data.user_id;
+                    } else {
+                        this.error = 'Невірний логін або пароль.';
+                    }
+
+                } catch (e) {
+                    console.error(e);
+                    this.error = 'Помилка під час авторизації. Спробуйте пізніше.';
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
